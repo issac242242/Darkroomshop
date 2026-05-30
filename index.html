@@ -1,0 +1,269 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dioses MC - Mercado DarkRoom</title>
+
+<style>
+
+.discord-btn{
+    display:inline-block;
+    margin-top:15px;
+    padding:12px 20px;
+    background:#5865F2;
+    color:white;
+    text-decoration:none;
+    border-radius:8px;
+    font-weight:bold;
+    transition:0.3s;
+}
+
+.discord-btn:hover{
+    background:#4752C4;
+    transform:scale(1.05);
+}
+
+
+
+{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#111;
+    color:white;
+}
+
+header{
+    background:linear-gradient(90deg,#1a1a1a,#2e2e2e);
+    text-align:center;
+    padding:25px;
+    border-bottom:3px solid #8a2be2;
+}
+
+header h1{
+    color:#b266ff;
+    font-size:3rem;
+}
+
+header p{
+    color:#ccc;
+}
+
+.container{
+    width:90%;
+    max-width:1200px;
+    margin:auto;
+    padding:30px 0;
+}
+
+.section-title{
+    color:#b266ff;
+    margin-bottom:20px;
+    border-left:5px solid #b266ff;
+    padding-left:10px;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+}
+
+.card{
+    background:#1d1d1d;
+    border:1px solid #333;
+    border-radius:10px;
+    padding:20px;
+}
+
+.card h3{
+    color:#b266ff;
+    margin-bottom:10px;
+}
+
+.card small{
+    color:#999;
+}
+
+.btnEliminar{
+    margin-top:10px;
+    background:#cc3333;
+    color:white;
+    border:none;
+    padding:8px 12px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.btnEliminar:hover{
+    background:#aa2222;
+}
+
+.form-container{
+    margin-top:40px;
+    background:#1d1d1d;
+    padding:25px;
+    border-radius:10px;
+}
+
+input, textarea, select{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    background:#222;
+    color:white;
+    border:1px solid #444;
+    border-radius:5px;
+}
+
+button{
+    margin-top:15px;
+    padding:12px 20px;
+    background:#8a2be2;
+    color:white;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+button:hover{
+    background:#7020c5;
+}
+
+footer{
+    margin-top:40px;
+    text-align:center;
+    padding:20px;
+    background:#1d1d1d;
+    color:#999;
+}
+</style>
+</head>
+<body>
+
+
+<header>
+    <h1>⚔ DIOSES MC ⚔</h1>
+    <p>Mercado Oficial del Clan DarkRoom</p>
+
+    <a href="https://discord.gg/RQgWubah"
+       target="_blank"
+       class="discord-btn">
+       🎮 Unirse al Discord
+    </a>
+</header>
+
+
+<div class="container">
+
+    <h2 class="section-title">📢 Ofertas Publicadas</h2>
+
+    <div class="cards" id="ofertas"></div>
+
+    <div class="form-container">
+        <h2>➕ Publicar Nueva Oferta</h2>
+
+        <form id="formOferta">
+
+            <input type="text" id="jugador" placeholder="Nombre del jugador" required>
+
+            <select id="tipo">
+                <option value="Venta de Ítem">Venta de Ítem</option>
+                <option value="Oferta de Trabajo">Oferta de Trabajo</option>
+            </select>
+
+            <input type="text" id="titulo" placeholder="Título de la oferta" required>
+
+            <textarea id="descripcion" rows="5" placeholder="Descripción de la oferta" required></textarea>
+
+            <button type="submit">Publicar Oferta</button>
+
+        </form>
+    </div>
+
+</div>
+
+<footer>
+    © 2026 Dioses MC | Clan DarkRoom
+</footer>
+
+<script>
+
+let ofertas = JSON.parse(localStorage.getItem("ofertas")) || [];
+
+function guardarOfertas(){
+    localStorage.setItem("ofertas", JSON.stringify(ofertas));
+}
+
+function mostrarOfertas(){
+
+    const contenedor = document.getElementById("ofertas");
+    contenedor.innerHTML = "";
+
+    ofertas.forEach((oferta, index) => {
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+            <h3>${oferta.titulo}</h3>
+            <p><strong>${oferta.tipo}</strong></p>
+            <p>${oferta.descripcion}</p>
+            <small>Jugador: ${oferta.jugador}</small>
+            <br>
+            <button class="btnEliminar" onclick="eliminarOferta(${index})">
+                Eliminar
+            </button>
+        `;
+
+        contenedor.appendChild(card);
+    });
+}
+
+function eliminarOferta(index){
+
+    if(confirm("¿Eliminar esta oferta?")){
+
+        ofertas.splice(index,1);
+
+        guardarOfertas();
+        mostrarOfertas();
+    }
+}
+
+document.getElementById("formOferta")
+.addEventListener("submit", function(e){
+
+    e.preventDefault();
+
+    const nuevaOferta = {
+        jugador: document.getElementById("jugador").value,
+        tipo: document.getElementById("tipo").value,
+        titulo: document.getElementById("titulo").value,
+        descripcion: document.getElementById("descripcion").value
+    };
+
+    ofertas.unshift(nuevaOferta);
+
+    guardarOfertas();
+    mostrarOfertas();
+
+    this.reset();
+
+    alert("¡Oferta publicada correctamente!");
+});
+
+mostrarOfertas();
+
+</script>
+
+</body>
+</html>
+```
